@@ -7,6 +7,8 @@ body {
   --main-primary: #ea9ab2;
   --main-secondary: #e27396;
   --main-tertiary: #efcfe3;
+  --text-primary: whitesmoke;
+  --text-secondary: #595959;
 }
 
 #root {
@@ -21,12 +23,16 @@ body {
 }
 
 h1 {
-  color: whitesmoke;
+  color: var(--text-primary);
 }
 h2 {
-  color: whitesmoke;
+  color: var(--text-primary);
 }
 
 .main-header {
   background-color: var(--main-secondary);
+}
+
+.location-form {
+  margin-top: 1rem;
 }
