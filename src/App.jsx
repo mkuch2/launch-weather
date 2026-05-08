@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./App.css";
 import Header from "./components/Header";
 import LocationForm from "./components/LocationForm";
+import WeatherDisplay from "./components/WeatherDisplay";
 
 function App() {
   const [searchType, setSearchType] = useState("city");
@@ -9,6 +10,7 @@ function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [country, setCountry] = useState("");
   const [error, setError] = useState("");
+  const [curWeather, setCurWeather] = useState(null);
 
   const handleSetSearchQuery = (e) => {
     setSearchQuery(e.target.value);
@@ -63,7 +65,7 @@ function App() {
     return baseUrl;
   };
 
-  const handleFetchWeather = async () => {
+  const fetchLocation = async () => {
     try {
       setError("");
 
@@ -75,8 +77,59 @@ function App() {
         throw new Error(`Request returned with error ${res.status}`);
       }
 
+      const contentType = res.headers.get("content-type");
+      if (!contentType || !contentType.includes("application/json")) {
+        const text = await res.text();
+        throw new Error(
+          `Expected JSON response, got ${contentType || "unknown type"}. Response: ${text.substring(0, 100)}`,
+        );
+      }
+
       const data = await res.json();
       console.log("Data: ", data);
+
+      return data;
+    } catch (e) {
+      setError(e.message ?? "Unknown error occurred");
+    }
+  };
+
+  const handleFetchWeather = async () => {
+    let locData = await fetchLocation();
+
+    console.log("Location data: ", locData);
+
+    if (Array.isArray(locData)) {
+      locData = locData[0];
+    }
+
+    const baseUrl = new URL("/api/data/2.5/weather", window.location.origin);
+    baseUrl.searchParams.append("lat", locData.lat);
+    baseUrl.searchParams.append("lon", locData.lon);
+    baseUrl.searchParams.append("appid", import.meta.env.VITE_WEATHER_API_KEY);
+    baseUrl.searchParams.append("units", "metric");
+
+    try {
+      const res = await fetch(baseUrl);
+
+      if (!res.ok) {
+        console.log("Fetch failed");
+        throw new Error(
+          `Error occurred while fetching weather data: ${res.status}`,
+        );
+      }
+
+      const data = await res.json();
+
+      console.log("Weather data: ", data);
+
+      setCurWeather(() => ({
+        location: data.name,
+        title: data.weather[0].main,
+        desc: data.weather[0].description,
+        temp: data.main.temp,
+        wind: data.wind.speed,
+      }));
     } catch (e) {
       setError(e.message ?? "Unknown error occurred");
     }
@@ -96,6 +149,7 @@ function App() {
         handleSetUsState={handleSetUsState}
         handleFetchWeather={handleFetchWeather}
       />
+      <WeatherDisplay curWeather={curWeather} />
       {error && <span>Error occurred: {error}</span>}
     </>
   );
