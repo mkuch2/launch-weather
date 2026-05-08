@@ -33,6 +33,14 @@ function App() {
       throw new Error("Enter a location before searching.");
     }
 
+    if (!country) {
+      throw new Error("Select a country.");
+    }
+
+    if (country === "US" && searchType === "city" && !usState) {
+      throw new Error("Select a US state for city searches.");
+    }
+
     let locationUrl = searchQuery;
 
     if (country === "US" && searchType === "city") {
@@ -56,12 +64,10 @@ function App() {
   };
 
   const handleFetchWeather = async () => {
-    const queryString = buildFetchWeatherUrl();
-
-    console.log("Query string: ", queryString);
-
     try {
       setError("");
+
+      const queryString = buildFetchWeatherUrl();
 
       const res = await fetch(queryString);
 

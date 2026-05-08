@@ -275,6 +275,7 @@ export default function LocationSelector({
         placeholder={`Enter ${searchType} here`}
         onChange={handleSetSearchQuery}
         value={searchQuery}
+        required
       ></Input>
 
       {country === "US" && searchType === "city" && (
@@ -282,6 +283,7 @@ export default function LocationSelector({
           className="state-selector"
           sx={{ m: 1, minWidth: 120 }}
           size="small"
+          required
         >
           <InputLabel id="state-select">State</InputLabel>
           <Select
@@ -291,6 +293,7 @@ export default function LocationSelector({
             label="State Select"
             onChange={handleSetUsState}
             sx={{ color: "var(--text-secondary)" }}
+            required
           >
             {stateDropdownOptions.map((s) => {
               return <MenuItem value={s.code}>{s.name}</MenuItem>;
@@ -313,6 +316,7 @@ export default function LocationSelector({
           label="Search Type"
           onChange={handleSetCountry}
           sx={{ color: "var(--text-secondary)" }}
+          required
         >
           {countryDropdownOptions.map((c) => {
             return <MenuItem value={c.code}>{`${c.name} ${c.flag}`}</MenuItem>;
