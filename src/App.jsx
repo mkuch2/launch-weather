@@ -8,6 +8,11 @@ function App() {
   const [usState, setUsState] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [country, setCountry] = useState("");
+  const [error, setError] = useState("");
+
+  const handleSetSearchQuery = (e) => {
+    setSearchQuery(e.target.value);
+  };
 
   const handleSetSearchType = (e) => {
     setSearchType(e.target.value);
@@ -21,17 +26,69 @@ function App() {
     setUsState(e.target.value);
   };
 
+  const buildFetchWeatherUrl = () => {
+    const baseUrl = new URL("/api/geo/1.0", window.location.origin);
+
+    if (!searchQuery) {
+      throw new Error("Enter a location before searching.");
+    }
+
+    let locationUrl = searchQuery;
+
+    if (country === "USA" && searchType === "city") {
+      locationUrl += `,${usState}`;
+    }
+
+    locationUrl += country ? `,${country}` : "";
+    if (searchType === "city") {
+      baseUrl.pathname = "/api/geo/1.0/direct";
+
+      baseUrl.searchParams.append("q", locationUrl);
+    } else {
+      baseUrl.pathname = "/api/geo/1.0/zip";
+
+      baseUrl.searchParams.append("zip", locationUrl);
+    }
+
+    baseUrl.searchParams.append("appid", import.meta.env.VITE_WEATHER_API_KEY);
+
+    return baseUrl;
+  };
+
+  const handleFetchWeather = async () => {
+    const queryString = buildFetchWeatherUrl();
+
+    try {
+      setError("");
+
+      const res = await fetch(queryString);
+
+      if (!res.ok) {
+        throw new Error(`Request returned with error ${res.status}`);
+      }
+
+      const data = await res.json();
+      console.log("Data: ", data);
+    } catch (e) {
+      setError(e.message ?? "Unknown error occurred");
+    }
+  };
+
   return (
     <>
       <Header />
       <LocationForm
         searchType={searchType}
+        searchQuery={searchQuery}
+        handleSetSearchQuery={handleSetSearchQuery}
         handleSetSearchType={handleSetSearchType}
         country={country}
         handleSetCountry={handleSetCountry}
         usState={usState}
         handleSetUsState={handleSetUsState}
+        handleFetchWeather={handleFetchWeather}
       />
+      {error && <span>Error occured: {error}</span>}
     </>
   );
 }
