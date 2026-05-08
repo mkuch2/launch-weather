@@ -277,7 +277,7 @@ export default function LocationSelector({
         value={searchQuery}
       ></Input>
 
-      {country === "USA" && searchType === "city" && (
+      {country === "US" && searchType === "city" && (
         <FormControl
           className="state-selector"
           sx={{ m: 1, minWidth: 120 }}

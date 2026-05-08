@@ -35,7 +35,7 @@ function App() {
 
     let locationUrl = searchQuery;
 
-    if (country === "USA" && searchType === "city") {
+    if (country === "US" && searchType === "city") {
       locationUrl += `,${usState}`;
     }
 
@@ -57,6 +57,8 @@ function App() {
 
   const handleFetchWeather = async () => {
     const queryString = buildFetchWeatherUrl();
+
+    console.log("Query string: ", queryString);
 
     try {
       setError("");
@@ -88,7 +90,7 @@ function App() {
         handleSetUsState={handleSetUsState}
         handleFetchWeather={handleFetchWeather}
       />
-      {error && <span>Error occured: {error}</span>}
+      {error && <span>Error occurred: {error}</span>}
     </>
   );
 }
