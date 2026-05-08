@@ -11,6 +11,9 @@ function App() {
   const [country, setCountry] = useState("");
   const [error, setError] = useState("");
   const [curWeather, setCurWeather] = useState(null);
+  const [hourlyForecast, setHourlyForecast] = useState(null);
+  const [lat, setLat] = useState(null);
+  const [lon, setLon] = useState(null);
 
   const handleSetSearchQuery = (e) => {
     setSearchQuery(e.target.value);
@@ -77,14 +80,6 @@ function App() {
         throw new Error(`Request returned with error ${res.status}`);
       }
 
-      const contentType = res.headers.get("content-type");
-      if (!contentType || !contentType.includes("application/json")) {
-        const text = await res.text();
-        throw new Error(
-          `Expected JSON response, got ${contentType || "unknown type"}. Response: ${text.substring(0, 100)}`,
-        );
-      }
-
       const data = await res.json();
       console.log("Data: ", data);
 
@@ -92,6 +87,27 @@ function App() {
     } catch (e) {
       setError(e.message ?? "Unknown error occurred");
     }
+  };
+
+  // Get all hourly entries for the next calendar day
+  const filterNextCalendarDayLocal = (hourlyArray) => {
+    const now = new Date();
+    const target = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+
+    const ty = target.getUTCFullYear();
+    const tm = target.getUTCMonth();
+    const td = target.getUTCDate();
+
+    return (hourlyArray || [])
+      .filter((item) => {
+        const d = new Date(item.time); // parsed as UTC
+        return (
+          d.getUTCFullYear() === ty &&
+          d.getUTCMonth() === tm &&
+          d.getUTCDate() === td
+        );
+      })
+      .sort((a, b) => new Date(a.time) - new Date(b.time));
   };
 
   const handleFetchWeather = async () => {
@@ -103,13 +119,20 @@ function App() {
       locData = locData[0];
     }
 
-    const baseUrl = new URL("/api/data/2.5/weather", window.location.origin);
-    baseUrl.searchParams.append("lat", locData.lat);
-    baseUrl.searchParams.append("lon", locData.lon);
-    baseUrl.searchParams.append("appid", import.meta.env.VITE_WEATHER_API_KEY);
-    baseUrl.searchParams.append("units", "metric");
+    setLat(locData.lat);
+    setLon(locData.lon);
 
+    // Current Weather
     try {
+      const baseUrl = new URL("/api/data/2.5/weather", window.location.origin);
+      baseUrl.searchParams.append("lat", locData.lat);
+      baseUrl.searchParams.append("lon", locData.lon);
+      baseUrl.searchParams.append(
+        "appid",
+        import.meta.env.VITE_WEATHER_API_KEY,
+      );
+      baseUrl.searchParams.append("units", "metric");
+
       const res = await fetch(baseUrl);
 
       if (!res.ok) {
@@ -133,6 +156,36 @@ function App() {
     } catch (e) {
       setError(e.message ?? "Unknown error occurred");
     }
+
+    // Tomorrow's hourly forecast
+    try {
+      const baseUrl = new URL("tomorrow/forecast", window.location.origin);
+      baseUrl.searchParams.append("location", `${locData.lat},${locData.lon}`);
+      baseUrl.searchParams.append("timesteps", "hourly");
+      baseUrl.searchParams.append("units", "metric");
+      baseUrl.searchParams.append(
+        "apikey",
+        import.meta.env.VITE_FORECAST_API_KEY,
+      );
+
+      console.log("Forecast url: ", baseUrl);
+
+      const res = await fetch(baseUrl);
+      if (!res.ok) {
+        throw new Error(`Error fetching hourly forecast: ${res.status}`);
+      }
+
+      const data = await res.json();
+      console.log("Hourly forecast data: ", data);
+      const tomorrowHourly = data?.timelines?.hourly
+        ? filterNextCalendarDayLocal(data.timelines.hourly)
+        : [];
+
+      console.log("Filtered next calendar day hourly: ", tomorrowHourly);
+      setHourlyForecast(tomorrowHourly);
+    } catch (e) {
+      setError(e.message ?? "Unknown error occurred");
+    }
   };
 
   return (
@@ -149,7 +202,7 @@ function App() {
         handleSetUsState={handleSetUsState}
         handleFetchWeather={handleFetchWeather}
       />
-      <WeatherDisplay curWeather={curWeather} />
+      <WeatherDisplay curWeather={curWeather} hourlyForecast={hourlyForecast} />
       {error && <span>Error occurred: {error}</span>}
     </>
   );

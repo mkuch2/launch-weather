@@ -29,10 +29,31 @@ h2 {
   color: var(--text-primary);
 }
 
+p {
+  color: var(--text-secondary);
+}
+
 .main-header {
   background-color: var(--main-secondary);
 }
 
 .location-form {
   margin-top: 1rem;
+}
+
+.hourly-forecast-stats {
+  display: flex;
+  justify-content: center;
+  margin: auto;
+  width: 70%;
+  border: 1px solid var(--main-secondary);
+}
+
+.hourly-forecast-box {
+  flex: 1;
+  border: 1px solid var(--main-secondary);
+}
+
+.hourly-temps {
+  color: var(--text-primary);
 }

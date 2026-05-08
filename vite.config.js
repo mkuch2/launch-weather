@@ -12,6 +12,12 @@ export default defineConfig({
         secure: false,
         rewrite: (path) => path.replace(/^\/api/, ""),
       },
+      "/tomorrow": {
+        target: "https://api.tomorrow.io",
+        changeOrigin: true,
+        secure: true,
+        rewrite: (path) => path.replace(/^\/tomorrow/, "/v4/weather"),
+      },
     },
   },
 });
