@@ -12,6 +12,7 @@ function App() {
   const [error, setError] = useState("");
   const [curWeather, setCurWeather] = useState(null);
   const [hourlyForecast, setHourlyForecast] = useState(null);
+  const [weeklyForecast, setWeeklyForecast] = useState(null);
   const [lat, setLat] = useState(null);
   const [lon, setLon] = useState(null);
 
@@ -162,6 +163,7 @@ function App() {
       const baseUrl = new URL("tomorrow/forecast", window.location.origin);
       baseUrl.searchParams.append("location", `${locData.lat},${locData.lon}`);
       baseUrl.searchParams.append("timesteps", "hourly");
+      baseUrl.searchParams.append("timesteps", "daily");
       baseUrl.searchParams.append("units", "metric");
       baseUrl.searchParams.append(
         "apikey",
@@ -172,17 +174,23 @@ function App() {
 
       const res = await fetch(baseUrl);
       if (!res.ok) {
-        throw new Error(`Error fetching hourly forecast: ${res.status}`);
+        throw new Error(`Error fetching forecast: ${res.status}`);
       }
 
       const data = await res.json();
-      console.log("Hourly forecast data: ", data);
+      console.log("Forecast data: ", data);
       const tomorrowHourly = data?.timelines?.hourly
         ? filterNextCalendarDayLocal(data.timelines.hourly)
         : [];
 
       console.log("Filtered next calendar day hourly: ", tomorrowHourly);
       setHourlyForecast(tomorrowHourly);
+
+      // Only 5 days because tomorrow's weather forecast API only allows 5
+      const weeklyForecast = data?.timelines?.daily.slice(1);
+
+      console.log("Weekly forecast data: ", weeklyForecast);
+      setWeeklyForecast(weeklyForecast);
     } catch (e) {
       setError(e.message ?? "Unknown error occurred");
     }
@@ -202,7 +210,11 @@ function App() {
         handleSetUsState={handleSetUsState}
         handleFetchWeather={handleFetchWeather}
       />
-      <WeatherDisplay curWeather={curWeather} hourlyForecast={hourlyForecast} />
+      <WeatherDisplay
+        curWeather={curWeather}
+        hourlyForecast={hourlyForecast}
+        weeklyForecast={weeklyForecast}
+      />
       {error && <span>Error occurred: {error}</span>}
     </>
   );

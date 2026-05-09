@@ -1,5 +1,4 @@
 body {
-  margin: 0;
   background-color: var(--main-primary);
 }
 
@@ -55,5 +54,22 @@ p {
 }
 
 .hourly-temps {
+  color: var(--text-primary);
+}
+
+.weekly-forecast-stats {
+  display: flex;
+  justify-content: center;
+  margin: auto;
+  width: 70%;
+  border: 1px solid var(--main-secondary);
+}
+
+.weekly-forecast-box {
+  flex: 1;
+  border: 1px solid var(--main-secondary);
+}
+
+.daily-temps {
   color: var(--text-primary);
 }
