@@ -153,6 +153,7 @@ function App() {
         desc: data.weather[0].description,
         temp: data.main.temp,
         wind: data.wind.speed,
+        icon: data.weather[0].icon,
       }));
     } catch (e) {
       setError(e.message ?? "Unknown error occurred");
