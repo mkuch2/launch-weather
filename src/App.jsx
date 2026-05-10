@@ -3,6 +3,8 @@ import "./App.css";
 import Header from "./components/Header";
 import LocationForm from "./components/LocationForm";
 import WeatherDisplay from "./components/WeatherDisplay";
+import NewsDisplay from "./components/NewsDisplay";
+import NewsDisplayContainer from "./components/NewsDisplayContainer";
 
 function App() {
   const [searchType, setSearchType] = useState("city");
@@ -242,6 +244,7 @@ function App() {
   return (
     <>
       <Header />
+      {news && <NewsDisplayContainer newsArticles={news} />}
       <LocationForm
         searchType={searchType}
         searchQuery={searchQuery}
