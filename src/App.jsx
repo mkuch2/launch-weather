@@ -13,6 +13,7 @@ function App() {
   const [curWeather, setCurWeather] = useState(null);
   const [hourlyForecast, setHourlyForecast] = useState(null);
   const [weeklyForecast, setWeeklyForecast] = useState(null);
+  const [news, setNews] = useState(null);
   const [lat, setLat] = useState(null);
   const [lon, setLon] = useState(null);
 
@@ -31,6 +32,47 @@ function App() {
   const handleSetUsState = (e) => {
     setUsState(e.target.value);
   };
+
+  useEffect(() => {
+    const fetchNews = async () => {
+      try {
+        const res = await fetch(
+          `https://api.nytimes.com/svc/mostpopular/v2/viewed/1.json?api-key=${import.meta.env.VITE_NEWS_API_KEY}`,
+        );
+
+        if (!res.ok) {
+          throw new Error("Error fetching news: ", res.status);
+        }
+
+        const data = await res.json();
+
+        console.log("data is: ", data);
+
+        const news = data.results;
+
+        console.log("news data is: ", news);
+
+        const filteredNews = [];
+
+        for (let i = 0; i < 5; i++) {
+          filteredNews[i] = {
+            title: news[i].title,
+            author: news[i].byline,
+            desc: news[i].abstract,
+            image_url: news[i].media[0]["media-metadata"][0].url,
+            link: news[i].url,
+          };
+        }
+
+        console.log("filtered news is: ", filteredNews);
+        setNews(() => filteredNews);
+      } catch (e) {
+        setError(e.message);
+      }
+    };
+
+    fetchNews();
+  }, []);
 
   const buildFetchWeatherUrl = () => {
     const baseUrl = new URL("/api/geo/1.0", window.location.origin);
